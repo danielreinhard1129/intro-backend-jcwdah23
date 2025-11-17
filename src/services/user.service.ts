@@ -1,4 +1,7 @@
 import { ApiError } from "../utils/api-error";
+import fs from "fs";
+import path from "path";
+import { User } from "../types/user";
 
 const users = [
   { id: 1, name: "budi" },
@@ -6,12 +9,16 @@ const users = [
   { id: 3, name: "siti" },
 ];
 
+const filePath = path.join(__dirname, "../../db.json");
+const rawData = fs.readFileSync(filePath).toString();
+
 export const getUsersService = () => {
-  return users;
+  const result = JSON.parse(rawData);
+  return result.users;
 };
 
 export const getUserService = (id: number) => {
-  const result = users.find((user) => {
+  const result = users.find((user: User) => {
     return user.id === id;
   });
 
@@ -23,9 +30,13 @@ export const getUserService = (id: number) => {
 };
 
 export const createUserService = (body: { name: string }) => {
-  const latestId = users[users.length - 1].id;
+  const result = JSON.parse(rawData);
 
-  users.push({ id: latestId + 1, name: body.name });
+  const latestId = result.users[result.users.length - 1].id;
+
+  result.users.push({ id: latestId + 1, name: body.name });
+
+  fs.writeFileSync(filePath, JSON.stringify(result));
 
   return { message: "create user success" };
 };
