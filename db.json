@@ -1,11 +1,1 @@
-{
-  "users": [
-    { "id": 1, "name": "budi" },
-    { "id": 2, "name": "joko" },
-    { "id": 3, "name": "siti" },
-    { "id": 4, "name": "udin" },
-    { "id": 5, "name": "sara" },
-    { "id": 6, "name": "jack" },
-    { "id": 7, "name": "jack" }
-  ]
-}
+{"users":[{"id":1,"name":"budi"},{"id":2,"name":"joko"},{"id":3,"name":"siti"},{"id":4,"name":"udin"},{"id":5,"name":"sara"},{"id":6,"name":"jack"},{"id":7,"name":"jack"}],"expenses":[{"id":1,"title":"beli makan","nominal":20000,"type":"expense","category":"food","date":"2025-11-15T00:00:00.000Z"},{"id":2,"title":"beli minum","nominal":5000,"type":"expense","category":"food","date":"2025-11-15T00:00:00.000Z"},{"id":3,"title":"topup flazz","nominal":100000,"type":"expense","category":"transport","date":"2025-11-16T00:00:00.000Z"}]}
