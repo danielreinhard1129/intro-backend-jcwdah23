@@ -1,78 +1,44 @@
-import { ApiError } from "../utils/api-error";
-import fs from "fs";
-import path from "path";
+import { db } from "../config/db";
 import { User } from "../types/user";
+import { ApiError } from "../utils/api-error";
 
-const users = [
-  { id: 1, name: "budi" },
-  { id: 2, name: "joko" },
-  { id: 3, name: "siti" },
-];
-
-const filePath = path.join(__dirname, "../../db.json");
-const rawData = fs.readFileSync(filePath).toString();
-
-export const getUsersService = () => {
-  const result = JSON.parse(rawData);
-  return result.users;
+export const getUsersService = async () => {
+  const query = "select * from users";
+  const { rows } = await db.query<User>(query);
+  return rows;
 };
 
-export const getUserService = (id: number) => {
-  const result = users.find((user: User) => {
-    return user.id === id;
-  });
+export const getUserService = async (id: number) => {
+  const query = `select * from users where id = ${id}`;
+  const { rows } = await db.query<User>(query);
 
-  if (!result) {
+  if (!rows.length) {
     throw new ApiError("user not found", 404);
   }
 
-  return result;
+  return rows[0];
 };
 
-export const createUserService = (body: { name: string }) => {
-  const result = JSON.parse(rawData);
-
-  const latestId = result.users[result.users.length - 1].id;
-
-  result.users.push({ id: latestId + 1, name: body.name });
-
-  fs.writeFileSync(filePath, JSON.stringify(result));
-
+export const createUserService = async (body: { name: string }) => {
+  const query = `insert into users (name) values ($1)`;
+  await db.query<User>(query, [body.name]);
   return { message: "create user success" };
 };
 
-export const updateUserService = (
+export const updateUserService = async (
   id: number,
   body: Partial<{ name: string }>
 ) => {
-  // cari datanya berdasarkan parameter id
-  const index = users.findIndex((user) => {
-    return user.id === id;
-  });
-
-  // kalo ga ada throw error
-  if (index === -1) {
-    throw new ApiError("user not found", 404);
-  }
-
-  // kalo ada, update datanya berdasarkan parameter body
-  users[index] = { ...users[index], ...body };
-
+  const existingUser = await getUserService(id);
+  const updatedName = body.name ?? existingUser.name;
+  const query = "update users set name = $1 where id = $2;";
+  await db.query<User>(query, [updatedName, id]);
   return { message: "update user success" };
 };
 
-export const deleteUserService = (id: number) => {
-  // cari datanya berdasarkan parameter id
-  const index = users.findIndex((user) => {
-    return user.id === id;
-  });
-
-  // kalo ga ada throw error
-  if (index === -1) {
-    throw new ApiError("user not found", 404);
-  }
-
-  users.splice(index, 1);
-
+export const deleteUserService = async (id: number) => {
+  await getUserService(id);
+  const query = "delete from users where id = $1;";
+  await db.query<User>(query, [id]);
   return { message: "delete user success" };
 };
