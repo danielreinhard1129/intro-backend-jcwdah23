@@ -1,27 +1,27 @@
 import { db } from "../config/db";
+import prisma from "../config/prisma";
 import { User } from "../types/user";
 import { ApiError } from "../utils/api-error";
 
 export const getUsersService = async () => {
-  const query = "select * from users";
-  const { rows } = await db.query<User>(query);
-  return rows;
+  const users = await prisma.user.findMany();
+  return users;
 };
 
 export const getUserService = async (id: number) => {
-  const query = `select * from users where id = ${id}`;
-  const { rows } = await db.query<User>(query);
+  const user = await prisma.user.findFirst({
+    where: { id: id },
+  });
 
-  if (!rows.length) {
+  if (!user) {
     throw new ApiError("user not found", 404);
   }
 
-  return rows[0];
+  return user;
 };
 
 export const createUserService = async (body: { name: string }) => {
-  const query = `insert into users (name) values ($1)`;
-  await db.query<User>(query, [body.name]);
+  await prisma.user.create({ data: body });
   return { message: "create user success" };
 };
 
@@ -29,16 +29,20 @@ export const updateUserService = async (
   id: number,
   body: Partial<{ name: string }>
 ) => {
-  const existingUser = await getUserService(id);
-  const updatedName = body.name ?? existingUser.name;
-  const query = "update users set name = $1 where id = $2;";
-  await db.query<User>(query, [updatedName, id]);
+  await getUserService(id);
+
+  await prisma.user.update({
+    where: { id },
+    data: body,
+  });
+
   return { message: "update user success" };
 };
 
 export const deleteUserService = async (id: number) => {
   await getUserService(id);
-  const query = "delete from users where id = $1;";
-  await db.query<User>(query, [id]);
+
+  await prisma.user.delete({ where: { id } });
+
   return { message: "delete user success" };
 };
